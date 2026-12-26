@@ -1,30 +1,26 @@
-import { WindowControls } from "@components/WindowControls";
-import { WindowWrapper } from "@hoc/WindowWrapper"
+import { lazy, Suspense } from "react";
+import { WindowHeader } from "@components/WindowHeader";
+import { WindowWrapper } from "@hoc/WindowWrapper";
 import { Download } from "lucide-react";
-import { Document, Page, pdfjs } from 'react-pdf';
 
-import 'react-pdf/dist/Page/AnnotationLayer.css';
-import 'react-pdf/dist/Page/TextLayer.css';
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
-  import.meta.url,
-).toString();
+const RESUME = "/files/Harshit-Bakrania-resume.pdf";
 
-const Resume = () =>{
-    return <>
-    <div id="window-header">
-        <WindowControls target="resume"/>
-        <h2>Resume</h2>
+const PdfPages = lazy(() => import("@components/PdfPages"));
 
-        <a href="files/resume.pdf" download className="cursor-pointer" title="Download Resume">
-            <Download className="icon"/>
-        </a>
+const Resume = () => (
+  <>
+    <WindowHeader target="resume" title="Resume">
+      <a href={RESUME} download title="Download Resume" aria-label="Download resume">
+        <Download className="icon" />
+      </a>
+    </WindowHeader>
+
+    <div className="min-h-0 flex-1 overflow-y-auto bg-gray-200">
+      <Suspense fallback={null}>
+        <PdfPages file={RESUME} />
+      </Suspense>
     </div>
+  </>
+);
 
-    <Document file="files/Harshit-Bakrania-resume.pdf">
-        <Page pageNumber={1} renderTextLayer renderAnnotationLayer/>
-    </Document>
-    </>
-}
-
-export const ResumeWindow = WindowWrapper(Resume, 'resume');
+export const ResumeWindow = WindowWrapper(Resume, "resume", { x: 0.85, y: 0.2 });

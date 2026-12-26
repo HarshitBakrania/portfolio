@@ -1,95 +1,70 @@
-import { useEffect } from "react";
+import clsx from "clsx";
+import { HistoryButtons } from "@components/HistoryButtons";
 import { WindowControls } from "@components/WindowControls";
 import { locations } from "@constants";
 import { WindowWrapper } from "@hoc/WindowWrapper";
-import { useLocationStore } from "@store/location";
+import { useHistory } from "@hooks/useHistory";
 import { useWindowStore } from "@store/window";
-import clsx from "clsx";
-import { Search } from "lucide-react";
+
+const SECTIONS = [
+  { title: "Favourites", items: Object.values(locations) },
+  { title: "Projects", items: locations.projects.children },
+  { title: "Client Work", items: locations.clientwork.children },
+];
 
 const Finder = ({ windowData }) => {
-  const { openWindow, focusWindow } = useWindowStore();
-  const { activeLocation, setActiveLocation } = useLocationStore();
-
-  useEffect(() => {
-    if (windowData && windowData.location) {
-      setActiveLocation(windowData.location);
-    } else {
-      setActiveLocation(locations.about);
-    }
-  }, [windowData, setActiveLocation]);
+  const openWindow = useWindowStore((state) => state.openWindow);
+  const history = useHistory(windowData?.location ?? locations.about, windowData);
+  const folder = history.current;
 
   const openItem = (item) => {
-    if (item.fileType === "pdf") {
-      openWindow("resume");
-      return focusWindow("resume");
+    if (item.kind === "folder") history.visit(item);
+    else if (item.fileType === "pdf") openWindow("resume");
+    else if (item.fileType === "txt") openWindow("txtfile", item);
+    else if (item.fileType === "img") openWindow("imgfile", item);
+    else if (item.fileType === "url") {
+      window.open(item.href, "_blank", "noopener");
     }
-
-    if (item.kind === "folder") return setActiveLocation(item);
-
-    if (item.fileType === "txt") {
-      openWindow("txtfile", item);
-      return focusWindow("txtfile");
-    }
-
-    if (item.fileType === "img" && item.imageUrl) {
-      openWindow("imgfile", item);
-      return focusWindow("imgfile");
-    }
-
-    if (item.fileType === "url" && item.href) return window.open(item.href, "_blank");
   };
-
-  const renderList = (items) =>
-    items.map((item) => (
-      <li
-        key={item.id}
-        onClick={() => setActiveLocation(item)}
-        className={
-          clsx(item.id) === activeLocation.id ? "active" : "not-active"
-        }
-      >
-        <img src={item.icon} className="w-4" alt={item.name} />
-        <p className="text-sm font-medium truncate">{item.name}</p>
-      </li>
-    ));
 
   return (
     <>
-      <div id="window-header">
+      <header className="window-header">
         <WindowControls target="finder" />
-        <Search className="icon" />
-      </div>
+        <HistoryButtons history={history} />
+        <h2 className="!text-left">{folder.name}</h2>
+      </header>
 
-      <div className="bg-white flex h-full">
+      <div className="flex min-h-0 flex-1 bg-white">
         <div className="sidebar">
-          <div>
-            <h3>Favourites</h3>
-            <ul>{renderList(Object.values(locations))}</ul>
-          </div>
-
-          <div>
-            <h3>Projects</h3>
-            <ul>{renderList(locations.projects.children)}</ul>
-          </div>
-
-          <div>
-            <h3>Client Work</h3>
-            <ul>{renderList(locations.clientwork.children)}</ul>
-          </div>
+          {SECTIONS.map(({ title, items }) => (
+            <div key={title}>
+              <h3>{title}</h3>
+              <ul>
+                {items.map((item) => (
+                  <li key={item.name}>
+                    <button
+                      type="button"
+                      className={clsx(item === folder && "active")}
+                      onClick={() => history.visit(item)}
+                    >
+                      <img src={item.icon} className="w-4" alt="" />
+                      <span className="truncate">{item.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        <ul className="content">
-          {activeLocation?.children.map((item) => (
-            <li
-              key={item.id}
-              className={item.position}
-              onClick={() => {
-                openItem(item);
-              }}
-            >
-              <img src={item.icon} alt={item.name} />
-              <p>{item.name}</p>
+        <ul className="files">
+          {folder.children.map((item) => (
+            <li key={item.id}>
+              <button type="button" onClick={() => openItem(item)}>
+                <img src={item.icon} alt="" />
+                <span>{item.name}</span>
+              </button>
             </li>
           ))}
         </ul>
@@ -98,4 +73,4 @@ const Finder = ({ windowData }) => {
   );
 };
 
-export const FinderWindow = WindowWrapper(Finder, "finder");
+export const FinderWindow = WindowWrapper(Finder, "finder", { x: 0.3, y: 0.3 });

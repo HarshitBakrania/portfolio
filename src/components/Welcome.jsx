@@ -28,9 +28,6 @@ export const Welcome = () => {
       <h1 ref={titleRef} className="mt-7">
         {renderText("Portfolio", "text-9xl italic font-georama")}
       </h1>
-      <div className="small-screen">
-        This Portfolio is designed only for desktop/tablet screens only.
-      </div>
     </section>
   );
 };

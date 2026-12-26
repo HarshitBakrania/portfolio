@@ -1,36 +1,23 @@
-import { WindowControls } from "@components/WindowControls";
+import { WindowHeader } from "@components/WindowHeader";
 import { WindowWrapper } from "@hoc/WindowWrapper";
-import { useWindowStore } from "@store/window";
 
-const Image = () => {
-  const { windows } = useWindowStore();
-  const data = windows.imgfile?.data;
-
-  if (!data) return null;
-
-  const { name, imageUrl } = data;
+const Image = ({ windowData }) => {
+  if (!windowData) return null;
+  const { name, imageUrl } = windowData;
 
   return (
     <>
-      <div id="window-header">
-        <WindowControls target="imgfile" />
-        <h2>{name}</h2>
-      </div>
-
-      <div className="bg-white overflow-hidden" style={{ maxHeight: "90vh" }}>
-        {imageUrl ? (
-          <div className="w-full flex justify-center items-center">
-            <img
-              src={imageUrl}
-              alt={name}
-              className="w-full h-auto object-cover"
-              style={{ maxHeight: "calc(90vh - 80px)" }}
-            />
-          </div>
-        ) : null}
+      <WindowHeader target="imgfile" title={name} />
+      <div className="flex min-h-0 flex-1 bg-neutral-900">
+        <img
+          key={imageUrl}
+          src={imageUrl}
+          alt={name}
+          className="min-h-0 w-full object-contain"
+        />
       </div>
     </>
   );
 };
 
-export const ImageWindow = WindowWrapper(Image, "imgfile");
+export const ImageWindow = WindowWrapper(Image, "imgfile", { x: 0.5, y: 0.4 });

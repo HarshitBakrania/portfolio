@@ -1,43 +1,41 @@
-import dayjs from "dayjs"
-import { navIcons, navLinks, locations } from "@constants"
-import { useWindowStore } from "@store/window"
+import { navIcons, navLinks, locations } from "@constants";
+import { useNow } from "@hooks/useNow";
+import { useWindowStore } from "@store/window";
 
-export const Navbar = () =>{
-    const { openWindow } = useWindowStore();
+export const Navbar = () => {
+  const openWindow = useWindowStore((state) => state.openWindow);
+  const now = useNow();
 
-    const handleNavClick = (links) => {
-      if (links.type === "finder") {
-        openWindow("finder", { location: locations.projects });
-      } else {
-        openWindow(links.type);
-      }
-    };
+  const handleNavClick = ({ type }) =>
+    openWindow(type, type === "finder" ? { location: locations.projects } : null);
 
-    return (
-        <nav>
-            <div>
-                <img src={"/images/logo.svg"} alt="logo"/>
-                <p className="font-bold">Harshit's Portfolio</p>
+  return (
+    <nav>
+      <div>
+        <img src="/images/logo.svg" alt="" />
+        <p className="font-bold">Harshit's Portfolio</p>
 
-                <ul>
-                    {navLinks.map((links) => (
-                        <li key={links.id} onClick={() => handleNavClick(links)}>
-                            <p>{links.name}</p>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+        <ul>
+          {navLinks.map((link) => (
+            <li key={link.id}>
+              <button type="button" onClick={() => handleNavClick(link)}>
+                {link.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-            <div>
-                <ul>
-                    {navIcons.map((icons) =>(
-                        <li key={icons.id}>
-                            <img src={icons.img} alt={`icon-${icons.id}`}></img>
-                        </li>
-                    ))}
-                </ul>
-                <time>{dayjs().format("ddd MMM D h:mm a")}</time>
-            </div>
-        </nav>
-    )
-}
+      <div>
+        <ul aria-hidden="true">
+          {navIcons.map((icon) => (
+            <li key={icon.id}>
+              <img src={icon.img} alt="" />
+            </li>
+          ))}
+        </ul>
+        <time>{now.format("ddd MMM D h:mm A")}</time>
+      </div>
+    </nav>
+  );
+};

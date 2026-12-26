@@ -1,0 +1,81 @@
+/* Phones held sideways, where vertical space is scarce. */
+@custom-variant short (@media (max-height: 500px));
+
+.ios {
+  --status-bar: 44px;
+  --home-bar: calc(22px + env(safe-area-inset-bottom));
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter",
+    "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (max-height: 500px) {
+  .ios {
+    --status-bar: 28px;
+  }
+}
+
+.ios-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.ios-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ios-label {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+
+.ios-push {
+  animation: ios-push 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.ios-pop {
+  animation: ios-push 0.3s cubic-bezier(0.32, 0.72, 0, 1) reverse forwards;
+}
+
+.ios-fade {
+  animation: ios-fade 0.22s ease-out;
+}
+
+.ios-fade-out {
+  animation: ios-fade 0.2s ease-out reverse forwards;
+}
+
+.ios-folder {
+  animation: ios-folder 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes ios-push {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ios-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ios-folder {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Near-zero rather than none: screens unmount on animationend. */
+@media (prefers-reduced-motion: reduce) {
+  .ios-push,
+  .ios-pop,
+  .ios-fade,
+  .ios-fade-out,
+  .ios-folder {
+    animation-duration: 1ms;
+  }
+}

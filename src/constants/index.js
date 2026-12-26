@@ -46,21 +46,29 @@ export const dockApps = [
     id: "trash",
     name: "Archive", // was "Trash"
     icon: "trash.png",
-    canOpen: false,
+    canOpen: true,
   },
 ];
 
 const INITIAL_Z_INDEX = 1000;
 
+const CLOSED_WINDOW = {
+  isOpen: false,
+  isMinimized: false,
+  isMaximized: false,
+  zIndex: INITIAL_Z_INDEX,
+  data: null,
+};
+
 const WINDOW_CONFIG = {
-  finder: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
-  contact: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
-  resume: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
-  safari: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
-  photos: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
-  terminal: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
-  txtfile: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
-  imgfile: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null },
+  finder: { ...CLOSED_WINDOW },
+  contact: { ...CLOSED_WINDOW },
+  resume: { ...CLOSED_WINDOW },
+  safari: { ...CLOSED_WINDOW },
+  photos: { ...CLOSED_WINDOW },
+  terminal: { ...CLOSED_WINDOW },
+  txtfile: { ...CLOSED_WINDOW },
+  imgfile: { ...CLOSED_WINDOW },
 };
 
 export { INITIAL_Z_INDEX, WINDOW_CONFIG };
@@ -116,7 +124,6 @@ const PROJECTS_LOCATION = {
       name: "HB Realty",
       icon: "/images/folder.png",
       kind: "folder",
-      position: "top-10 left-5",
       windowPosition: "top-[5vh] left-30",
       children: [
         {
@@ -125,7 +132,6 @@ const PROJECTS_LOCATION = {
           icon: "/images/txt.png",
           kind: "file",
           fileType: "txt",
-          position: "top-5 left-10",
           description: [
             " • Developed a full-stack real estate platform using React, Node.js, Express, MongoDB, Prisma, TailwindCSS, and Socket.io.",
             " • Implemented secure authentication with JWT and HTTP-only cookies.",
@@ -142,7 +148,6 @@ const PROJECTS_LOCATION = {
           kind: "file",
           fileType: "url",
           href: "https://real-estate-app-harshitbakranias-projects.vercel.app/",
-          position: "top-10 right-20",
         },
         {
           id: 3,
@@ -150,8 +155,8 @@ const PROJECTS_LOCATION = {
           icon: "/images/image.png",
           kind: "file",
           fileType: "img",
-          position: "top-52 right-80",
           imageUrl: "/images/hb-realty.png",
+          previewUrl: "/images/previews/hb-realty.webp",
         },
       ],
     },
@@ -161,7 +166,6 @@ const PROJECTS_LOCATION = {
       name: "AI-SEO Landing Page",
       icon: "/images/folder.png",
       kind: "folder",
-      position: "top-52 right-80",
       windowPosition: "top-[20vh] left-12",
       children: [
         {
@@ -170,7 +174,6 @@ const PROJECTS_LOCATION = {
           icon: "/images/txt.png",
           kind: "file",
           fileType: "txt",
-          position: "top-10 left-5",
           description: [
             " • Built a modern, responsive landing page using React, Next.js, TailwindCSS, and Framer Motion.",
             " • Optimized the UI for 17+ screen resolutions to ensure consistent cross-device experience.",
@@ -184,7 +187,6 @@ const PROJECTS_LOCATION = {
           kind: "file",
           fileType: "url",
           href: "https://ai-seo-landing-page-five.vercel.app/",
-          position: "top-10 right-20",
         },
         {
           id: 3,
@@ -192,8 +194,8 @@ const PROJECTS_LOCATION = {
           icon: "/images/image.png",
           kind: "file",
           fileType: "img",
-          position: "top-52 right-80",
           imageUrl: "/images/ai-seo-landing-page.png",
+          previewUrl: "/images/previews/ai-seo-landing-page.webp",
         },
       ],
     },
@@ -203,7 +205,6 @@ const PROJECTS_LOCATION = {
       name: "Yurei Run",
       icon: "/images/folder.png",
       kind: "folder",
-      position: "top-10 left-80",
       windowPosition: "top-[23vh] right-30",
       children: [
         {
@@ -212,7 +213,6 @@ const PROJECTS_LOCATION = {
           icon: "/images/txt.png",
           kind: "file",
           fileType: "txt",
-          position: "top-5 left-20",
           description: [
             " • Developed Yurei Run, a Japanese-themed endless runner game using Unity and C#.",
             " • Implemented core gameplay mechanics including player movement, obstacle spawning, and collision handling.",
@@ -226,7 +226,6 @@ const PROJECTS_LOCATION = {
           kind: "file",
           fileType: "url",
           href: "https://h-bakrania.itch.io/yurei-run",
-          position: "top-10 right-20",
         },
         {
           id: 3,
@@ -234,8 +233,8 @@ const PROJECTS_LOCATION = {
           icon: "/images/image.png",
           kind: "file",
           fileType: "img",
-          position: "top-52 right-80",
           imageUrl: "/images/Yurei-Run.png",
+          previewUrl: "/images/previews/yurei-run.webp",
         },
       ],
     },
@@ -245,7 +244,6 @@ const PROJECTS_LOCATION = {
       name: "Ping-Pong",
       icon: "/images/folder.png",
       kind: "folder",
-      position: "top-52 left-80",
       windowPosition: "top-[35vh] right-50",
       children: [
         {
@@ -254,7 +252,6 @@ const PROJECTS_LOCATION = {
           icon: "/images/txt.png",
           kind: "file",
           fileType: "txt",
-          position: "top-5 left-10",
           description: [
             " • Developed a Ping Pong game in C++ using the Raylib graphics library.",
             " • Implemented custom collision detection and physics for realistic ball movement.",
@@ -269,7 +266,6 @@ const PROJECTS_LOCATION = {
           kind: "file",
           fileType: "url",
           href: "https://h-bakrania.itch.io/ping-pong",
-          position: "top-10 right-20",
         },
         {
           id: 3,
@@ -277,8 +273,8 @@ const PROJECTS_LOCATION = {
           icon: "/images/image.png",
           kind: "file",
           fileType: "img",
-          position: "top-52 right-80",
           imageUrl: "/images/ping-pong.png",
+          previewUrl: "/images/previews/ping-pong.webp",
         },
       ],
     },
@@ -298,7 +294,6 @@ const ABOUT_LOCATION = {
       icon: "/images/txt.png",
       kind: "file",
       fileType: "txt",
-      position: "top-10 left-5",
       subtitle: "Meet the Developer Behind the Code",
       description: [
         " • Software developer focused on building reliable and well-designed applications, driven by curiosity and a constant urge to learn. I enjoy exploring new technologies and like working on game development as a creative side hobby.",
@@ -322,7 +317,6 @@ const RESUME_LOCATION = {
       icon: "/images/pdf.png",
       kind: "file",
       fileType: "pdf",
-      resumeUrl: "/files/resume.pdf",
     },
   ],
 };
@@ -342,15 +336,6 @@ const TRASH_LOCATION = {
       fileType: "img",
       imageUrl: "/images/trash1.png",
     },
-    {
-      id: 2,
-      name: "peepoThink.png",
-      icon: "/images/image.png",
-      kind: "file",
-      fileType: "img",
-      position: "top-52 right-80",
-      imageUrl: "/images/peepoThink.png",
-    },
   ],
 };
 
@@ -367,7 +352,6 @@ const CLIENT_WORK_LOCATION = {
       name: "Orofin Trading",
       icon: "/images/folder.png",
       kind: "folder",
-      position: "top-10 left-5",
       windowPosition: "top-[52vh] left-24",
       children: [
         {
@@ -376,7 +360,6 @@ const CLIENT_WORK_LOCATION = {
           icon: "/images/txt.png",
           kind: "file",
           fileType: "txt",
-          position: "top-5 left-10",
           description: [
             "• A modern, responsive showcase website built for Orofin Trading L.L.C., a Dubai-based supplier of specialized equipment for gold and silver refining, melting, smelting, assaying, and related industrial processes.",
             "• The website focuses on presenting Orofin’s services and solutions through a clean, professional interface with smooth interactions, animations, responsive layouts, and a polished visual experience designed to showcase the brand and its offerings.",
@@ -389,7 +372,6 @@ const CLIENT_WORK_LOCATION = {
           kind: "file",
           fileType: "url",
           href: "https://orofintrading.com/",
-          position: "top-10 right-20",
         },
         {
           id: 3,
@@ -397,8 +379,8 @@ const CLIENT_WORK_LOCATION = {
           icon: "/images/image.png",
           kind: "file",
           fileType: "img",
-          position: "top-52 right-80",
           imageUrl: "/images/Orofin Trading.gif",
+          previewUrl: "/images/previews/orofin-trading.webp",
         },
       ],
     },

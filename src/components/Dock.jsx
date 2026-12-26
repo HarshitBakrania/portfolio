@@ -1,28 +1,33 @@
 import { Tooltip } from "react-tooltip";
 import { dockApps, locations } from "@constants";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import clsx from "clsx";
 import { useWindowStore } from "@store/window";
+
+// Windows without a dock app of their own; they appear here when minimized.
+const DOCUMENTS = [
+  { id: "resume", name: "Resume", icon: "pdf.png" },
+  { id: "txtfile", name: "Text file", icon: "txt.png" },
+  { id: "imgfile", name: "Image", icon: "image.png" },
+];
 
 export const Dock = () => {
   const dockRef = useRef(null);
-  const { openWindow, closeWindow, windows } = useWindowStore(); 
-
-  useEffect(() => {
-    console.log('Windows updated:', windows);
-  }, [windows]);
+  const { openWindow, focusWindow, windows } = useWindowStore();
 
   useGSAP(() => {
     const dock = dockRef.current;
     if (!dock) return;
 
-    const icons = dock.querySelectorAll(".dock-icon");
+    // Queried each time, as minimized windows come and go.
+    const getIcons = () => dock.querySelectorAll(".dock-icon");
 
     const animateIcons = (mouseX) => {
       const { left } = dock.getBoundingClientRect();
 
-      icons.forEach((icon) => {
+      getIcons().forEach((icon) => {
         const { left: iconLeft, width } = icon.getBoundingClientRect();
         const center = iconLeft - left + width / 2;
         const distance = Math.abs(mouseX - center);
@@ -44,7 +49,7 @@ export const Dock = () => {
     };
 
     const resetIcons = () =>{
-        icons.forEach((icon) => gsap.to(icon, {
+        getIcons().forEach((icon) => gsap.to(icon, {
             scale: 1,
             y:0,
             duration: 0.3,
@@ -60,52 +65,55 @@ export const Dock = () => {
     }
   }, []);
 
-  const toggleApp = (app) => {
-    if(!app.canOpen) return;
-
-    const window = windows[app.id];
-
-    if(window?.isOpen){
-      closeWindow(app.id);
-    }else{
-      if (app.id === "finder") {
-        openWindow("finder", { location: locations.about });
-        return;
-      }
-
-      if (app.id === "safari") {
-        openWindow("safari", { location: locations.projects });
-        return;
-      }
-
-      openWindow(app.id);
+  const launchApp = ({ id }) => {
+    if (id === "trash") {
+      openWindow("finder", { location: locations.trash });
+    } else if (windows[id].isOpen) {
+      focusWindow(id);
+    } else {
+      openWindow(id, id === "finder" ? { location: locations.about } : null);
     }
   };
+
+  const minimized = DOCUMENTS.filter(({ id }) => windows[id].isMinimized);
+
+  const renderIcon = (app, onClick) => (
+    <div key={app.id} className="relative flex justify-center">
+      <button
+        type="button"
+        className="dock-icon"
+        aria-label={app.name}
+        data-dock={app.id}
+        data-tooltip-id="dock-tooltip"
+        data-tooltip-content={app.name}
+        data-tooltip-delay-show={150}
+        disabled={app.canOpen === false}
+        onClick={onClick}
+      >
+        <img
+          src={`/images/${app.icon}`}
+          alt=""
+          draggable="false"
+          className={clsx(app.canOpen === false && "opacity-40")}
+        />
+      </button>
+      {app.id !== "photos" && windows[app.id]?.isOpen && (
+        <span className="running" />
+      )}
+    </div>
+  );
 
   return (
     <section id="dock">
       <div ref={dockRef} className="dock-container">
-        {dockApps.map((app) => (
-          <div key={app.id} className="relative flex justify-center">
-            <button
-              type="button"
-              className="dock-icon"
-              aria-label={app.name}
-              data-tooltip-id="dock-tooltip"
-              data-tooltip-content={app.name}
-              data-tooltip-delay-show={150}
-              disabled={!app.canOpen}
-              onClick={() => toggleApp(app)}
-            >
-              <img
-                src={`/images/${app.icon}`}
-                alt={app.name}
-                loading="lazy"
-                className={app.canOpen ? "" : "opacity-40"}
-              />
-            </button>
-          </div>
-        ))}
+        {dockApps
+          .filter(({ id }) => id !== "trash")
+          .map((app) => renderIcon(app, () => launchApp(app)))}
+        <span className="separator" />
+        {minimized.map((doc) => renderIcon(doc, () => focusWindow(doc.id)))}
+        {dockApps
+          .filter(({ id }) => id === "trash")
+          .map((app) => renderIcon(app, () => launchApp(app)))}
         <Tooltip id="dock-tooltip" place="top" className="tooltip" />
       </div>
     </section>

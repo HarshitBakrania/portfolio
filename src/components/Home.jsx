@@ -1,23 +1,23 @@
-import { locations } from "@constants";
+import { useState } from "react";
 import { useGSAP } from "@gsap/react";
-import { useLocationStore } from "@store/location";
+import { projects } from "@constants/projects";
 import { useWindowStore } from "@store/window";
 import clsx from "clsx";
 import { Draggable } from "gsap/Draggable";
 
 export const Home = () => {
-  const projects = locations.projects?.children ?? [];
-  const clientWork = locations.clientwork?.children ?? [];
-  const { setActiveLocation } = useLocationStore();
-  const { openWindow } = useWindowStore();
+  const openWindow = useWindowStore((state) => state.openWindow);
+  const [selected, setSelected] = useState(null);
 
-  const openProjectWindow = (project) => {
-    setActiveLocation(project);
-    openWindow("finder");
-  };
+  const openFolder = (project) => openWindow("finder", { location: project });
 
   useGSAP(() => {
-    Draggable.create(".folder");
+    Draggable.create(".folder", {
+      bounds: "#home",
+      cursor: "default",
+      activeCursor: "default",
+      zIndexBoost: false,
+    });
   }, []);
 
   return (
@@ -25,22 +25,22 @@ export const Home = () => {
       <ul>
         {projects.map((project) => (
           <li
-            key={project.id}
-            className={clsx("group folder", project.windowPosition)}
-            onDoubleClick={() => openProjectWindow(project)}
+            key={project.name}
+            role="button"
+            tabIndex={0}
+            className={clsx(
+              "folder",
+              project.windowPosition,
+              selected === project.name && "selected"
+            )}
+            onPointerDown={() => setSelected(project.name)}
+            onFocus={() => setSelected(project.name)}
+            onBlur={() => setSelected(null)}
+            onDoubleClick={() => openFolder(project)}
+            onKeyDown={(e) => e.key === "Enter" && openFolder(project)}
           >
-            <img src="/images/folder.png" alt={project.name} />
+            <img src="/images/folder.png" alt="" draggable="false" />
             <p>{project.name}</p>
-          </li>
-        ))}
-        {clientWork.map((item) => (
-          <li
-            key={`cw-${item.id}`}
-            className={clsx("group folder", item.windowPosition)}
-            onDoubleClick={() => openProjectWindow(item)}
-          >
-            <img src="/images/folder.png" alt={item.name} />
-            <p>{item.name}</p>
           </li>
         ))}
       </ul>

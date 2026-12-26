@@ -1,34 +1,21 @@
-import { Dock } from "@components/Dock";
-import { Home } from "@components/Home";
-import { Navbar } from "@components/Navbar";
-import { Welcome } from "@components/Welcome";
-import { ContactWindow } from "@windows/Contact";
-import { FinderWindow } from "@windows/Finder";
-import { ImageWindow } from "@windows/Image";
-import { ResumeWindow } from "@windows/Resume";
-import { SafariWindow } from "@windows/Safari";
-import TerminalWindow from "@windows/Terminal";
-import { TextWindow } from "@windows/Text";
-import gsap from "gsap";
-import { Draggable } from "gsap/Draggable";
-gsap.registerPlugin(Draggable);
+import { lazy, Suspense } from "react";
+import { useDevice } from "@hooks/useDevice";
 
-const App = () =>{
+const Desktop = lazy(() => import("@components/Desktop"));
+const Mobile = lazy(() => import("@mobile/Mobile"));
+
+const App = () => {
+  const device = useDevice();
+
   return (
-    <main>
-      <Navbar />
-      <Welcome />
-      <Dock />
-      <TerminalWindow />
-      <ResumeWindow />
-      <FinderWindow />
-      <SafariWindow />
-      <TextWindow />
-      <ImageWindow />
-      <ContactWindow />
-      <Home />
-    </main>
-  )
+    <Suspense fallback={null}>
+      {device === "desktop" ? (
+        <Desktop />
+      ) : (
+        <Mobile isTablet={device === "tablet"} />
+      )}
+    </Suspense>
+  );
 };
 
 export default App;
